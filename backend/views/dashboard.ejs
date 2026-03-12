@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Medical Store Management</title>
+  <link rel="stylesheet" href="/stylesheets/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <nav class="navbar navbar-dashboard">
+    <div class="container">
+      <div class="nav-brand">
+        <i class="fas fa-hospital"></i>
+        <span>MedStore Manager</span>
+      </div>
+      <div class="nav-user">
+        <span class="user-name" id="userName">Loading...</span>
+        <button class="btn btn-logout" id="logoutBtn">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="dashboard-container">
+    <div class="container">
+      <div class="dashboard-header">
+        <h1>Medicine Inventory</h1>
+        <button class="btn btn-primary" id="addMedicineBtn">
+          <i class="fas fa-plus"></i> Add Medicine
+        </button>
+      </div>
+
+      <div id="alertContainer"></div>
+
+      <div class="dashboard-stats">
+        <div class="stat-card">
+          <div class="stat-icon">
+            <i class="fas fa-pills"></i>
+          </div>
+          <div class="stat-info">
+            <h3 id="totalMedicines">0</h3>
+            <p>Total Medicines</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">
+            <i class="fas fa-boxes"></i>
+          </div>
+          <div class="stat-info">
+            <h3 id="totalStock">0</h3>
+            <p>Total Stock</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">
+            <i class="fas fa-chart-line"></i>
+          </div>
+          <div class="stat-info">
+            <h3 id="medicineLimit">5</h3>
+            <p>Medicine Limit</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="search-section">
+        <div class="search-box">
+          <i class="fas fa-search"></i>
+          <input type="text" id="searchInput" placeholder="Search medicines by name, manufacturer, or category...">
+        </div>
+      </div>
+
+      <div class="medicines-section">
+        <div id="medicinesList"></div>
+        <div id="paginationContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Medicine Modal -->
+  <div id="medicineModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle">Add Medicine</h2>
+        <span class="close">&times;</span>
+      </div>
+      <form id="medicineForm">
+        <input type="hidden" id="medicineId">
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="medicineName">
+              <i class="fas fa-pills"></i> Medicine Name
+            </label>
+            <input type="text" id="medicineName" name="name" required>
+          </div>
+
+          <div class="form-group">
+            <label for="manufacturer">
+              <i class="fas fa-industry"></i> Manufacturer
+            </label>
+            <input type="text" id="manufacturer" name="manufacturer" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="description">
+            <i class="fas fa-file-alt"></i> Description
+          </label>
+          <textarea id="description" name="description" rows="3"></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="price">
+              <i class="fas fa-dollar-sign"></i> Price
+            </label>
+            <input type="number" id="price" name="price" step="0.01" min="0" required>
+          </div>
+
+          <div class="form-group">
+            <label for="stock">
+              <i class="fas fa-boxes"></i> Stock Quantity
+            </label>
+            <input type="number" id="stock" name="stock" min="0" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="category">
+              <i class="fas fa-tags"></i> Category
+            </label>
+            <select id="category" name="category">
+              <option value="Tablet">Tablet</option>
+              <option value="Capsule">Capsule</option>
+              <option value="Syrup">Syrup</option>
+              <option value="Injection">Injection</option>
+              <option value="Ointment">Ointment</option>
+              <option value="Drops">Drops</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="expiryDate">
+              <i class="fas fa-calendar"></i> Expiry Date
+            </label>
+            <input type="date" id="expiryDate" name="expiryDate" required>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveBtn">Save Medicine</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/javascripts/dashboard.js"></script>
+</body>
+</html>

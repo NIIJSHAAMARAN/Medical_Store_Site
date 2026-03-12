@@ -1,0 +1,494 @@
+{
+  "info": {
+    "name": "Medical Store Management API",
+    "description": "Complete API collection for Medical Store Management System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000/api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Signup - Register Store Manager",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.environment.set('token', jsonData.data.token);",
+                  "    pm.collectionVariables.set('token', jsonData.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"john_manager\",\n  \"email\": \"john.manager@pharmacy.com\",\n  \"password\": \"securepass123\",\n  \"fullName\": \"John Manager\",\n  \"phoneNumber\": \"9876543210\",\n  \"storeName\": \"HealthCare Pharmacy\",\n  \"storeAddress\": \"123 Main Street, Downtown, City - 123456\",\n  \"licenseNumber\": \"PHARM2024001\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/signup",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "signup"]
+            },
+            "description": "Register a new store manager with all required information. Password will be encrypted using bcrypt."
+          },
+          "response": []
+        },
+        {
+          "name": "Login - Get JWT Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.environment.set('token', jsonData.data.token);",
+                  "    pm.collectionVariables.set('token', jsonData.data.token);",
+                  "    console.log('Token saved: ' + jsonData.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"john_manager\",\n  \"password\": \"securepass123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Login with username and password. Uses bcrypt.compare() to verify password. Returns JWT token on success."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/profile",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "profile"]
+            },
+            "description": "Get current logged-in user's profile information. Requires JWT token in Authorization header."
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/logout",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "logout"]
+            },
+            "description": "Logout the current user. Token should be removed on client side."
+          },
+          "response": []
+        }
+      ],
+      "description": "Authentication endpoints for signup, login, profile, and logout"
+    },
+    {
+      "name": "Medicines",
+      "item": [
+        {
+          "name": "Add Medicine",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Paracetamol 500mg\",\n  \"description\": \"Pain reliever and fever reducer\",\n  \"manufacturer\": \"XYZ Pharmaceuticals Ltd.\",\n  \"price\": 50.00,\n  \"stock\": 100,\n  \"expiryDate\": \"2025-12-31\",\n  \"category\": \"Tablet\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/medicines",
+              "host": ["{{base_url}}"],
+              "path": ["medicines"]
+            },
+            "description": "Add a new medicine to inventory. Maximum 5 medicines allowed per store manager. Requires authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Medicines (Paginated)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/medicines?page=1&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["medicines"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number (default: 1)"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Items per page (default: 10)"
+                }
+              ]
+            },
+            "description": "Get all medicines added by the logged-in user with pagination. Returns total count, current page, and total pages."
+          },
+          "response": []
+        },
+        {
+          "name": "Search Medicines",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/medicines?search=paracetamol&page=1&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["medicines"],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "paracetamol",
+                  "description": "Search by name, manufacturer, or category"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Search medicines by name, manufacturer, or category with pagination support."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Medicine by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/medicines/:id",
+              "host": ["{{base_url}}"],
+              "path": ["medicines", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "your_medicine_id_here",
+                  "description": "Medicine ID"
+                }
+              ]
+            },
+            "description": "Get details of a specific medicine by its ID. Only returns medicines added by the logged-in user."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Medicine",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Paracetamol 650mg\",\n  \"price\": 65.00,\n  \"stock\": 150,\n  \"description\": \"Updated: Pain reliever and fever reducer - Extra strength\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/medicines/:id",
+              "host": ["{{base_url}}"],
+              "path": ["medicines", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "your_medicine_id_here",
+                  "description": "Medicine ID to update"
+                }
+              ]
+            },
+            "description": "Update medicine details. Only the fields you want to update need to be included in the request body."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Medicine",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/medicines/:id",
+              "host": ["{{base_url}}"],
+              "path": ["medicines", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "your_medicine_id_here",
+                  "description": "Medicine ID to delete"
+                }
+              ]
+            },
+            "description": "Delete a medicine from inventory. Only the owner can delete their medicines."
+          },
+          "response": []
+        },
+        {
+          "name": "Add Medicine 2 (Ibuprofen)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ibuprofen 400mg\",\n  \"description\": \"Anti-inflammatory pain reliever\",\n  \"manufacturer\": \"ABC Pharma Inc.\",\n  \"price\": 75.00,\n  \"stock\": 80,\n  \"expiryDate\": \"2025-06-30\",\n  \"category\": \"Tablet\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/medicines",
+              "host": ["{{base_url}}"],
+              "path": ["medicines"]
+            },
+            "description": "Example: Add second medicine"
+          },
+          "response": []
+        },
+        {
+          "name": "Add Medicine 3 (Cough Syrup)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Cough Syrup\",\n  \"description\": \"Relief from cough and cold\",\n  \"manufacturer\": \"HealthPlus Ltd.\",\n  \"price\": 120.00,\n  \"stock\": 50,\n  \"expiryDate\": \"2025-09-15\",\n  \"category\": \"Syrup\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/medicines",
+              "host": ["{{base_url}}"],
+              "path": ["medicines"]
+            },
+            "description": "Example: Add third medicine"
+          },
+          "response": []
+        },
+        {
+          "name": "Add Medicine 4 (Antiseptic Ointment)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Antiseptic Ointment\",\n  \"description\": \"Prevents infection in cuts and burns\",\n  \"manufacturer\": \"MediCare Products\",\n  \"price\": 85.00,\n  \"stock\": 60,\n  \"expiryDate\": \"2026-03-20\",\n  \"category\": \"Ointment\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/medicines",
+              "host": ["{{base_url}}"],
+              "path": ["medicines"]
+            },
+            "description": "Example: Add fourth medicine"
+          },
+          "response": []
+        },
+        {
+          "name": "Add Medicine 5 (Eye Drops)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Eye Drops - Refresh\",\n  \"description\": \"Relief from dry and irritated eyes\",\n  \"manufacturer\": \"Vision Care Ltd.\",\n  \"price\": 95.00,\n  \"stock\": 40,\n  \"expiryDate\": \"2025-08-10\",\n  \"category\": \"Drops\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/medicines",
+              "host": ["{{base_url}}"],
+              "path": ["medicines"]
+            },
+            "description": "Example: Add fifth medicine (reaches the limit)"
+          },
+          "response": []
+        },
+        {
+          "name": "Add Medicine 6 (Should Fail - Limit Reached)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Vitamin C Tablets\",\n  \"description\": \"Immunity booster\",\n  \"manufacturer\": \"Wellness Co.\",\n  \"price\": 150.00,\n  \"stock\": 100,\n  \"expiryDate\": \"2026-12-31\",\n  \"category\": \"Tablet\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/medicines",
+              "host": ["{{base_url}}"],
+              "path": ["medicines"]
+            },
+            "description": "This request should fail with error: Maximum limit of 5 medicines reached"
+          },
+          "response": []
+        }
+      ],
+      "description": "Medicine CRUD operations including add, view, search, update, and delete",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "string"
+          }
+        ]
+      }
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  }
+}
